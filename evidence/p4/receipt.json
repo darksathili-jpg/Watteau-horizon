@@ -1,0 +1,211 @@
+{
+  "candidateRevision": "91caad3dd46ceb078d2e072a5f1e5e2c9eed2313",
+  "profile": {
+    "reference": {
+      "status": "PASS",
+      "p3Revision": "3efa2b8",
+      "historicalRevision": "b7c673172ca7102aca6e019668530da16c74f816",
+      "changed": ""
+    },
+    "models": {
+      "status": "PASS",
+      "code": 0,
+      "file": "models.txt"
+    },
+    "unit": {
+      "status": "PASS",
+      "code": 0,
+      "file": "unit.txt"
+    },
+    "build": {
+      "status": "PASS",
+      "code": 0,
+      "file": "build.txt"
+    },
+    "audit": {
+      "status": "PASS",
+      "code": 0,
+      "file": "audit.txt"
+    },
+    "secrets": {
+      "status": "PASS",
+      "filesExamined": 171,
+      "sourceBundles": 3
+    },
+    "browser": {
+      "status": "PASS",
+      "code": 0,
+      "file": "browser.txt"
+    },
+    "performance": {
+      "status": "FAIL",
+      "code": 1,
+      "file": "performance.txt"
+    },
+    "video": {
+      "status": "PASS",
+      "code": 0,
+      "file": "video.txt"
+    },
+    "device": {
+      "status": "NOT_RUN",
+      "reason": "Les trois appareils physiques du protocole ne sont pas disponibles dans cet environnement."
+    },
+    "artReview": {
+      "status": "BLOCKED",
+      "reason": "Revue humaine et pièces ART-03 absentes."
+    },
+    "manualAccessibility": {
+      "status": "NOT_RUN",
+      "reason": "Revue formelle avec lecteur d’écran sur les appareils cibles non exécutée."
+    },
+    "students": {
+      "status": "BLOCKED",
+      "reason": "Le profil historique quality:students et les six attestations authentiques contrôlent Q8."
+    }
+  },
+  "browserCases": [
+    {
+      "id": "desktop",
+      "status": "PASS",
+      "axe": [
+        {
+          "view": "scène ordinateur",
+          "violations": 0,
+          "incomplete": 1
+        },
+        {
+          "view": "dialogue ordinateur",
+          "violations": 0,
+          "incomplete": 0
+        }
+      ],
+      "httpRequests": 20,
+      "browserErrors": 0
+    },
+    {
+      "id": "tactile",
+      "status": "PASS",
+      "axe": [
+        {
+          "view": "scène mobile",
+          "violations": 0,
+          "incomplete": 2
+        }
+      ],
+      "httpRequests": 10,
+      "browserErrors": 0
+    },
+    {
+      "id": "accessible",
+      "status": "PASS",
+      "axe": [
+        {
+          "view": "parcours sans moteur",
+          "violations": 0,
+          "incomplete": 0
+        },
+        {
+          "view": "comparateur et provenance",
+          "violations": 0,
+          "incomplete": 2
+        }
+      ],
+      "httpRequests": 7,
+      "browserErrors": 0
+    },
+    {
+      "id": "composition",
+      "status": "PASS",
+      "axe": [],
+      "httpRequests": 10,
+      "browserErrors": 0
+    },
+    {
+      "id": "repli",
+      "status": "PASS",
+      "axe": [],
+      "httpRequests": 10,
+      "browserErrors": 0
+    },
+    {
+      "id": "mouvement-reduit",
+      "status": "PASS",
+      "axe": [],
+      "httpRequests": 10,
+      "browserErrors": 0
+    }
+  ],
+  "environment": {
+    "chromium": "156.0.8078.79",
+    "node": "v24.22.3",
+    "platform": "linux",
+    "release": "6.18.57",
+    "architecture": "x64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "cpuQuota": "200000 100000",
+    "ramLimit": "8589934592"
+  },
+  "benchmarks": {
+    "desktop": {
+      "coldRuns": 5,
+      "criteria": {
+        "availability": {
+          "value": 1077,
+          "limit": 2500,
+          "status": "PASS"
+        },
+        "transfer": {
+          "value": 2734109,
+          "limit": 3145728,
+          "status": "PASS"
+        },
+        "cadence": {
+          "value": 1933.300000000003,
+          "limit": 25,
+          "status": "FAIL"
+        }
+      },
+      "motionSeconds": 59.880900000000004,
+      "intervals": 54,
+      "protocolFailures": []
+    },
+    "mobile": {
+      "coldRuns": 5,
+      "criteria": {
+        "availability": {
+          "value": 822.6000000000931,
+          "limit": 3500,
+          "status": "PASS"
+        },
+        "transfer": {
+          "value": 2734109,
+          "limit": 3145728,
+          "status": "PASS"
+        },
+        "cadence": {
+          "value": 499.90000000000146,
+          "limit": 40,
+          "status": "FAIL"
+        }
+      },
+      "motionSeconds": 59.68099999999999,
+      "intervals": 151,
+      "protocolFailures": []
+    }
+  },
+  "captures": {
+    "desktop": {
+      "path": "00-cadrage-16-9.png",
+      "sha256": "17df76cb4b59b63f0d597422c731ba241c9936311140911bf00a5860e160131e"
+    },
+    "mobile": {
+      "path": "05-campus-mobile.png",
+      "sha256": "7ee27bfe4a944b4be619202dffbf165185a85433cc22b1d4bc225652321cc143"
+    },
+    "dialogue": {
+      "path": "02-dialogue-ordinateur.png",
+      "sha256": "66e8a6877916aa3539b360c0f065c6ad2cebe8dfc3238edac254e294cda7aa0e"
+    }
+  }
+}
