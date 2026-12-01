@@ -1,0 +1,98 @@
+name: P4 - Télécharger les archives de développement
+
+on:
+  push:
+    paths:
+      - .github/workflows/p4-download.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  archives:
+    name: Produire des ZIP vérifiables (P4 non destiné aux élèves)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Installer les dépendances des deux projets
+        run: |
+          npm ci
+          npm ci --prefix experiments/artistic-slice
+      - name: Vérifier et construire P4
+        run: |
+          npm run test --prefix experiments/artistic-slice
+          npm run build --prefix experiments/artistic-slice
+          test -s experiments/artistic-slice/dist/index.html
+          test -s experiments/artistic-slice/dist/assets/campus.glb
+          test -s experiments/artistic-slice/dist/assets/avatar.glb
+          test -s experiments/artistic-slice/dist/assets/antoine.glb
+      - name: Générer les archives et leurs empreintes
+        shell: bash
+        run: |
+          mkdir -p release
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+          from hashlib import sha256
+          root = Path('experiments/artistic-slice/dist')
+          preview = Path('release/Watteau-Horizon-P4-Preview.zip')
+          with ZipFile(preview, 'w', compression=ZIP_DEFLATED, compresslevel=8) as archive:
+              archive.writestr('COMMENT-OUVRIR.txt',
+                  "WATTEAU HORIZON P4 - COUR D'AUTOMNE\n"
+                  "Prévisualisation locale de développement uniquement. Q8 bloque la diffusion élèves.\n\n"
+                  "1. Décompresser ce ZIP sur votre ordinateur.\n"
+                  "2. Ouvrir un terminal dans le dossier contenant le sous-dossier watteau-p4.\n"
+                  "3. Lancer : python -m http.server 8000 --bind 127.0.0.1\n"
+                  "4. Ouvrir http://127.0.0.1:8000/watteau-p4/ dans le navigateur.\n"
+                  "5. Pour le parcours sans moteur, ajouter ?mode=accessible\n"
+                  "Le serveur Python fonctionne uniquement sur votre ordinateur et ne nécessite pas Internet.\n"
+                  "Ne pas ouvrir index.html par double-clic (file://).\n")
+              for f in sorted(root.rglob('*')):
+                  if f.is_file():
+                      archive.write(f, 'watteau-p4/' + f.relative_to(root).as_posix())
+              if archive.testzip() is not None:
+                  raise RuntimeError('Preview archive corrupted')
+          print('Created preview:', preview, preview.stat().st_size)
+          PY
+          git archive --format=zip --output=release/Watteau-Horizon-P4-Sources.zip HEAD \
+            experiments/artistic-slice tools/artistic-slice docs/P4-ARTISTIC-SLICE.md evidence/p4
+          python3 - <<'PY'
+          from pathlib import Path
+          from hashlib import sha256
+          from zipfile import ZipFile
+          out = Path('release')
+          names = ['Watteau-Horizon-P4-Preview.zip', 'Watteau-Horizon-P4-Sources.zip']
+          for name in names:
+              path = out / name
+              with ZipFile(path) as archive:
+                  bad = archive.testzip()
+                  if bad:
+                      raise RuntimeError(f'{name}: CRC error in {bad}')
+              print(name, path.stat().st_size, sha256(path.read_bytes()).hexdigest())
+          (out / 'SHA256SUMS.txt').write_text(''.join(
+              f"{sha256((out / n).read_bytes()).hexdigest()}  {n}\n" for n in names
+          ), encoding='utf-8')
+          (out / 'A-LIRE-P4.txt').write_text(
+              "Prévisualisation réservée au développement : Q8 BLOCKED.\n"
+              "Preview.zip : fichiers WEB construits pour un serveur HTTP local.\n"
+              "Sources.zip : fichiers source versionnés, dont scripts de génération Blender et GLB;\n"
+              "les scènes .blend transitoires du workspace de Codex ne font pas partie du dépôt.\n"
+              "Ces archives ne sont pas la validation artistique ou la qualification sur GPU.\n",
+              encoding='utf-8'
+          )
+          PY
+      - name: Publier les ZIP téléchargeables dans GitHub Actions
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: Watteau-Horizon-P4-Telechargements
+          path: release/
+          if-no-files-found: error
+          retention-days: 30
